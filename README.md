@@ -1,70 +1,111 @@
-# Getting Started with Create React App
+# EcoTrack – Frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+SPA em React para visualização e registro de hábitos consumo (água, energia, transporte, etc.) visando monitoramento do seu impacto ambiental.
 
-## Available Scripts
+## Demonstração
 
-In the project directory, you can run:
+![EcoTrack em ação](https://imgur.com/eLgDuvQ)
 
-### `npm start`
+Tecnologias principais:
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- React + CRACO (Create React App)
+- TailwindCSS + MUI
+- Axios (serviços HTTP)
+- Recharts (gráficos)
+- Nginx (produção, com proxy para o backend)
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Pré‑requisitos
 
-### `npm test`
+- Node.js 18+ (recomendado 20)
+- npm 9+
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Como rodar em desenvolvimento
 
-### `npm run build`
+No diretório `frontend/ecotrack-frontend`:
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```powershell
+npm install
+npm start
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Acesse http://localhost:3000.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Notas:
 
-### `npm run eject`
+- O `package.json` define `"proxy": "http://localhost:8000"`. Assim, chamadas a caminhos começando por `/api` durante o `npm start` serão encaminhadas ao backend local na porta 8000.
+- O cliente Axios usa por padrão `baseURL = '/api/v1'`. Em dev, isso funciona via proxy do CRA; em produção, funciona via Nginx (veja abaixo).
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## Variáveis de ambiente (Frontend)
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+O Axios lê `REACT_APP_API_BASE_URL`. Se NÃO definida, usa `'/api/v1'` (esperando um proxy/reverse‑proxy para o backend).
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+Exemplos (PowerShell):
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+```powershell
+# Apontar direto para um backend local sem Nginx
+$env:REACT_APP_API_BASE_URL = 'http://localhost:8000/api/v1'; npm start
 
-## Learn More
+# Voltar a usar o proxy padrão do CRA/Nginx
+Remove-Item Env:REACT_APP_API_BASE_URL; npm start
+```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## Scripts disponíveis
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+- `npm start` – inicia o modo desenvolvimento (CRACO)
+- `npm test` – executa testes (React Testing Library)
+- `npm run build` – gera build de produção em `build/`
+- `npm run eject` – expõe configs do CRA (irreversível)
 
-### Code Splitting
+## Estrutura de pastas (resumo)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+```
+src/
+	assets/           # imagens e ícones
+	atoms/            # componentes básicos (Button, Input, Select…)
+	molecules/        # componentes compostos (ConsumoForm, StatsCard…)
+		charts/         # gráficos (Recharts)
+	organisms/        # seções (Header, Sidebar, ConsumoList, DashboardStats)
+	pages/            # páginas (Dashboard, ConsumoListPage)
+	hooks/            # hooks de dados (useDashboard, useConsumo)
+	services/         # api.js (Axios) e consumoService.js (mapeamentos)
+	utils/            # utilitários (theme etc.)
+```
 
-### Analyzing the Bundle Size
+Pontos de integração:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+- `src/services/api.js`: configura Axios e intercepta erros (toasts).
+- `src/services/consumoService.js`: mapeia campos EN↔PT e rotas `/consumo`, `/stats`, `/dashboard`.
 
-### Making a Progressive Web App
+## Build e produção
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+Gerar build local:
 
-### Advanced Configuration
+```powershell
+npm run build
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+Contêiner de produção (Nginx):
 
-### Deployment
+- O `Dockerfile` compila o app e serve via Nginx.
+- O `nginx.conf` faz proxy de `/api/` para o serviço `backend:8000`. Como o Axios usa `'/api/v1'`, nenhuma configuração extra é necessária no frontend em produção.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+Via Docker Compose (stack completa) a partir da raiz do projeto:
 
-### `npm run build` fails to minify
+```powershell
+docker compose up --build
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Serviços padrão:
+
+- Frontend em http://localhost:3000
+- Backend em http://localhost:8000 (acessível via frontend em `/api/v1/...`)
+
+## Resolução de problemas
+
+- Porta 3000 ocupada: finalize o processo ou altere a porta (`PORT=3001 npm start`).
+- CORS/404 na API: verifique `REACT_APP_API_BASE_URL` e se o backend expõe `/api/v1`.
+- Em produção, garanta que o Nginx esteja com o `nginx.conf` que proxya `/api/` para `backend:8000`.
+
+---
+
+EcoTrack ©
