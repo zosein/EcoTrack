@@ -2,10 +2,7 @@
 
 SPA em React para visualização e registro de hábitos consumo (água, energia, transporte, etc.) visando monitoramento do seu impacto ambiental.
 
-## Demonstração
-
-![EcoTrack em ação](https://imgur.com/a/eLgDuvQ.gif)
-
+## Tech Stack
 Tecnologias principais:
 
 - React + CRACO (Create React App)
@@ -106,6 +103,10 @@ Serviços padrão:
 - CORS/404 na API: verifique `REACT_APP_API_BASE_URL` e se o backend expõe `/api/v1`.
 - Em produção, garanta que o Nginx esteja com o `nginx.conf` que proxya `/api/` para `backend:8000`.
 
----
 
-EcoTrack ©
+## Demonstração
+
+![EcoTrack](https://i.imgur.com/Cr4pLtB.gif)
+
+
+---
