@@ -4,7 +4,7 @@ SPA em React para visualização e registro de hábitos consumo (água, energia,
 
 ## Demonstração
 
-![EcoTrack em ação](https://imgur.com/eLgDuvQ)
+![EcoTrack em ação](https://imgur.com/a/eLgDuvQ.gif)
 
 Tecnologias principais:
 
